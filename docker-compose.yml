@@ -1,0 +1,46 @@
+# Temporary environment used by the Jenkins "Functional Testing" stage.
+# IMAGE_PREFIX and IMAGE_TAG are exported by the Jenkinsfile.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ministore
+      POSTGRES_USER: ministore
+      POSTGRES_PASSWORD: ministore123
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ministore -d ministore"]
+      interval: 3s
+      retries: 20
+
+  user-service:
+    image: ${IMAGE_PREFIX}/ministore-user-service:${IMAGE_TAG}
+    environment:
+      DATABASE_URL: postgresql://ministore:ministore123@postgres:5432/ministore
+      APP_VERSION: ${IMAGE_TAG}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  product-service:
+    image: ${IMAGE_PREFIX}/ministore-product-service:${IMAGE_TAG}
+    environment:
+      DATABASE_URL: postgresql://ministore:ministore123@postgres:5432/ministore
+      USER_SERVICE_URL: http://user-service:5001
+      APP_VERSION: ${IMAGE_TAG}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    image: ${IMAGE_PREFIX}/ministore-frontend:${IMAGE_TAG}
+    environment:
+      USER_SERVICE_URL: http://user-service:5001
+      PRODUCT_SERVICE_URL: http://product-service:5002
+      APP_VERSION: ${IMAGE_TAG}
+    depends_on:
+      - user-service
+      - product-service
+
+  selenium:
+    image: selenium/standalone-chrome:latest
+    shm_size: 2gb

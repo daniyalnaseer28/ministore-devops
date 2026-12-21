@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+{% for e in errors %}<div class="msg error service-error">{{ e }}</div>{% endfor %}
+<div class="grid">
+  <div class="card">
+    <h2>Users</h2>
+    <form method="post" action="/users" id="user-form">
+      <input name="name" id="user-name" placeholder="Name" required>
+      <input name="email" id="user-email" placeholder="Email" required>
+      <button type="submit" id="add-user">Add User</button>
+    </form>
+    <table id="users-table">
+      <tr><th>ID</th><th>Name</th><th>Email</th></tr>
+      {% for u in users %}<tr><td>{{ u.id }}</td><td>{{ u.name }}</td><td>{{ u.email }}</td></tr>{% endfor %}
+    </table>
+  </div>
+  <div class="card">
+    <h2>Products</h2>
+    <form method="post" action="/products" id="product-form">
+      <input name="name" id="product-name" placeholder="Product name" required>
+      <input name="price" id="product-price" placeholder="Price" required>
+      <input name="owner_id" id="product-owner" placeholder="Owner (user ID)" required>
+      <button type="submit" id="add-product">Add Product</button>
+    </form>
+    <table id="products-table">
+      <tr><th>ID</th><th>Name</th><th>Price</th><th>Owner ID</th></tr>
+      {% for p in products %}<tr><td>{{ p.id }}</td><td>{{ p.name }}</td><td>{{ p.price }}</td><td>{{ p.owner_id }}</td></tr>{% endfor %}
+    </table>
+  </div>
+</div>
+{% endblock %}

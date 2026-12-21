@@ -1,0 +1,20 @@
+# Tells Prometheus to scrape /metrics from every MiniStore service
+# that carries the label monitoring=enabled.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: ministore-services
+  namespace: monitoring
+  labels:
+    app: ministore
+spec:
+  namespaceSelector:
+    matchNames:
+      - ministore
+  selector:
+    matchLabels:
+      monitoring: enabled
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}MiniStore - Report{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Inventory Report</h2>
+  {% if report %}
+  <table id="report-table">
+    <tr><th>Total products</th><td id="product-count">{{ report.product_count }}</td></tr>
+    <tr><th>Total value</th><td id="total-value">{{ report.total_value }}</td></tr>
+    <tr><th>Average price</th><td id="average-price">{{ report.average_price }}</td></tr>
+    <tr><th>Checksum</th><td>{{ report.checksum }}</td></tr>
+  </table>
+  {% else %}
+  <div class="msg error">Product Service is unavailable</div>
+  {% endif %}
+</div>
+{% endblock %}
