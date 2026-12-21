@@ -95,7 +95,7 @@ pipeline {
             }
             steps {
                 sh '''
-                    mkdir -p reports
+                    rm -rf reports && mkdir -p reports
                     for svc in $SERVICES; do
                         echo "================ Unit tests: $svc ================"
                         (cd services/$svc && SKIP_DB_INIT=1 .venv/bin/python -m pytest tests -v \

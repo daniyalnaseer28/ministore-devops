@@ -1,7 +1,7 @@
 def test_health(client):
     res = client.get("/health")
     assert res.status_code == 200
-    assert res.get_json()["status"] == "DOWN"
+    assert res.get_json()["status"] == "UP"
 
 
 def test_create_and_get_user(client):
