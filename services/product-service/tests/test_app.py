@@ -41,3 +41,9 @@ def test_report_totals(client, owner_exists):
 
 def test_build_report_empty():
     assert product_app.build_report([])["average_price"] == 0
+
+
+def test_postgres_url_uses_psycopg2(monkeypatch):
+    import app as app_module
+    monkeypatch.setenv("DATABASE_URL", "postgresql://u:p@db:5432/x")
+    assert app_module.database_url() == "postgresql+psycopg2://u:p@db:5432/x"

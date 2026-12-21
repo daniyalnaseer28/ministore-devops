@@ -8,7 +8,7 @@ stringData:
   POSTGRES_DB: ministore
   POSTGRES_USER: ministore
   POSTGRES_PASSWORD: ministore123
-  DATABASE_URL: postgresql://ministore:ministore123@postgres:5432/ministore
+  DATABASE_URL: postgresql+psycopg2://ministore:ministore123@postgres:5432/ministore
 ---
 apiVersion: v1
 kind: PersistentVolume

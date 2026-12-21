@@ -65,9 +65,17 @@ def build_report(products):
     }
 
 
+def database_url():
+    """Read DATABASE_URL and pin the PostgreSQL driver to psycopg2 (installed in the image)."""
+    url = os.getenv("DATABASE_URL", "sqlite:///products.db")
+    if url.startswith("postgresql://"):
+        url = url.replace("postgresql://", "postgresql+psycopg2://", 1)
+    return url
+
+
 def create_app():
     app = Flask(__name__)
-    app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv("DATABASE_URL", "sqlite:///products.db")
+    app.config["SQLALCHEMY_DATABASE_URI"] = database_url()
     db.init_app(app)
     PrometheusMetrics(app, default_labels={"app": "product-service"})
 

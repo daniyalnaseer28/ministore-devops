@@ -137,14 +137,18 @@ pipeline {
                 sh '''
                     mkdir -p reports/functional reports/screenshots
                     docker compose up -d
-                    echo "Waiting for the application and Selenium Grid..."
+                    echo "Waiting for all services and the Selenium Grid to become healthy..."
+                    READY=no
                     for i in $(seq 1 40); do
-                        if docker compose exec -T frontend python -c "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')" 2>/dev/null \
+                        if docker compose exec -T frontend python -c "import urllib.request as u; [u.urlopen(x, timeout=3) for x in ('http://localhost:5000/health', 'http://user-service:5001/health', 'http://product-service:5002/health')]" >/dev/null 2>&1 \
                            && docker compose exec -T selenium curl -sf http://localhost:4444/status >/dev/null 2>&1; then
-                            echo "Environment ready"; break
+                            READY=yes; echo "Environment ready (frontend, user-service, product-service, selenium)"; break
                         fi
                         sleep 3
                     done
+                    if [ "$READY" != "yes" ]; then
+                        echo "Services did not become healthy in time"; docker compose ps -a; exit 1
+                    fi
                     docker compose ps
 
                     docker run --rm --network ministore-ft_default \
@@ -168,9 +172,15 @@ pipeline {
                         keepAll: true, alwaysLinkToLastBuild: true, allowMissing: true
                     ])
                     archiveArtifacts artifacts: 'reports/screenshots/*.png', allowEmptyArchive: true
+                }
+                failure {
+                    echo 'FUNCTIONAL TESTS FAILED - see screenshots in Build Artifacts. Deployment skipped.'
+                    sh 'docker compose -p ministore-ft ps -a || true'
+                    sh 'docker compose -p ministore-ft logs --tail=40 user-service product-service frontend || true'
+                }
+                cleanup {
                     sh 'docker compose -p ministore-ft down -v --remove-orphans || true'
                 }
-                failure { echo 'FUNCTIONAL TESTS FAILED - see screenshots in Build Artifacts. Deployment skipped.' }
             }
         }
 

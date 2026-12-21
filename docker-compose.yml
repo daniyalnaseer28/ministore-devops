@@ -15,7 +15,7 @@ services:
   user-service:
     image: ${IMAGE_PREFIX}/ministore-user-service:${IMAGE_TAG}
     environment:
-      DATABASE_URL: postgresql://ministore:ministore123@postgres:5432/ministore
+      DATABASE_URL: postgresql+psycopg2://ministore:ministore123@postgres:5432/ministore
       APP_VERSION: ${IMAGE_TAG}
     depends_on:
       postgres:
@@ -24,7 +24,7 @@ services:
   product-service:
     image: ${IMAGE_PREFIX}/ministore-product-service:${IMAGE_TAG}
     environment:
-      DATABASE_URL: postgresql://ministore:ministore123@postgres:5432/ministore
+      DATABASE_URL: postgresql+psycopg2://ministore:ministore123@postgres:5432/ministore
       USER_SERVICE_URL: http://user-service:5001
       APP_VERSION: ${IMAGE_TAG}
     depends_on:
