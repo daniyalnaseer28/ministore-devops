@@ -76,6 +76,7 @@ def database_url():
 def create_app():
     app = Flask(__name__)
     app.config["SQLALCHEMY_DATABASE_URI"] = database_url()
+    app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {"pool_pre_ping": True, "pool_recycle": 300}
     db.init_app(app)
     PrometheusMetrics(app, default_labels={"app": "product-service"})
 
